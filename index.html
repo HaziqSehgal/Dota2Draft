@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Captains Mode — Draft Simulator</title>
+<title>Captains Mode — Online Draft</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,79 +21,74 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{
-    font-family:var(--body); color:var(--text); background:var(--bg);
-    background-image:
-      radial-gradient(120% 90% at 0% 50%, rgba(70,201,139,.10), transparent 45%),
-      radial-gradient(120% 90% at 100% 50%, rgba(224,90,77,.10), transparent 45%),
-      radial-gradient(80% 60% at 50% -10%, rgba(216,180,90,.06), transparent 60%);
-    -webkit-font-smoothing:antialiased;
-  }
+  body{font-family:var(--body);color:var(--text);background:var(--bg);
+    background-image:radial-gradient(120% 90% at 0% 50%,rgba(70,201,139,.10),transparent 45%),
+      radial-gradient(120% 90% at 100% 50%,rgba(224,90,77,.10),transparent 45%),
+      radial-gradient(80% 60% at 50% -10%,rgba(216,180,90,.06),transparent 60%);
+    -webkit-font-smoothing:antialiased;}
   .wrap{min-height:100%;display:flex;flex-direction:column}
   h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.02em;margin:0}
   .eyebrow{font-family:var(--ui);text-transform:uppercase;letter-spacing:.32em;font-size:11px;color:var(--gold);font-weight:600}
   button{font-family:var(--ui);cursor:pointer;border:none;background:none;color:inherit}
+  button:disabled{opacity:.4;cursor:not-allowed}
   button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   input{font-family:var(--ui)}
-
-  /* ---------- SETUP ---------- */
-  #setup{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px}
-  .toss-card{
-    width:min(560px,100%); background:var(--panel); backdrop-filter:blur(10px);
-    border:1px solid var(--line); border-radius:16px; padding:40px 36px; text-align:center;
-    box-shadow:0 30px 80px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04);
-  }
-  .toss-card h1{font-size:34px;font-weight:900;line-height:1.05;margin:14px 0 6px}
-  .toss-card .sub{color:var(--muted);font-size:15px;margin-bottom:26px}
-  .names{display:flex;gap:12px;margin-bottom:22px}
-  .names .field{flex:1;text-align:left}
-  .names label{display:block;font-family:var(--ui);text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:var(--muted);margin-bottom:6px}
-  .names input{
-    width:100%;background:#0a1017;border:1px solid var(--line);color:var(--text);
-    border-radius:9px;padding:11px 12px;font-size:15px;font-weight:500;
-  }
-  .names input:focus{outline:none;border-color:var(--gold)}
-  .coin{
-    width:96px;height:96px;margin:6px auto 24px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,var(--gold-soft),var(--gold) 55%,#9c7d2f);
-    display:flex;align-items:center;justify-content:center;
-    font-family:var(--display);font-weight:900;font-size:34px;color:#3a2c08;
-    box-shadow:0 10px 30px -6px rgba(216,180,90,.5),inset 0 2px 4px rgba(255,255,255,.5),inset 0 -6px 12px rgba(0,0,0,.35);
-    transform-style:preserve-3d;
-  }
-  .coin.flipping{animation:flip 1.05s cubic-bezier(.4,.05,.2,1)}
-  @keyframes flip{0%{transform:rotateY(0)}100%{transform:rotateY(1980deg)}}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    padding:13px 22px;border-radius:10px;font-weight:600;font-size:15px;letter-spacing:.04em;
-    text-transform:uppercase;transition:transform .12s ease,filter .12s ease,background .15s;
-  }
-  .btn:hover{transform:translateY(-1px)}
-  .btn:active{transform:translateY(0)}
-  .btn-gold{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#2c2205;box-shadow:0 8px 22px -8px rgba(216,180,90,.6)}
-  .btn-ghost{background:#0d141d;border:1px solid var(--line);color:var(--text)}
-  .btn-ghost:hover{border-color:var(--gold);color:var(--gold-soft)}
-  .btn-radiant{background:var(--radiant);color:#04120b}
-  .btn-dire{background:var(--dire);color:#1a0403}
-  .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-  .winner-tag{font-family:var(--display);font-weight:700;font-size:20px;color:var(--gold-soft);margin:4px 0 4px}
-  .prompt{color:var(--muted);font-size:14px;margin:0 0 18px}
-  .settings{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--ui);color:var(--muted);font-size:13px}
-  .toggle{position:relative;width:42px;height:23px;border-radius:20px;background:#0a1017;border:1px solid var(--line);transition:background .15s}
-  .toggle.on{background:var(--radiant)}
-  .toggle .knob{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .15s}
-  .toggle.on .knob{left:21px}
   .hidden{display:none!important}
   .fade-in{animation:fadeIn .3s ease both}
   @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-  /* ---------- DRAFT ---------- */
+  .center-screen{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+  .card{width:min(560px,100%);background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:16px;padding:38px 34px;text-align:center;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.04);}
+  .card h1{font-size:32px;font-weight:900;line-height:1.05;margin:14px 0 6px}
+  .card .sub{color:var(--muted);font-size:15px;margin-bottom:24px}
+  .field{text-align:left;margin-bottom:16px}
+  .field label{display:block;font-family:var(--ui);text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:var(--muted);margin-bottom:6px}
+  .field input{width:100%;background:#0a1017;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px 12px;font-size:15px;font-weight:500}
+  .field input:focus{outline:none;border-color:var(--gold)}
+  .field input.code-in{text-transform:uppercase;letter-spacing:.3em;font-family:var(--ui);font-weight:700;text-align:center;font-size:20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:10px;
+    font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;transition:transform .12s,filter .12s,background .15s}
+  .btn:hover:not(:disabled){transform:translateY(-1px)}
+  .btn-gold{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#2c2205;box-shadow:0 8px 22px -8px rgba(216,180,90,.6)}
+  .btn-ghost{background:#0d141d;border:1px solid var(--line);color:var(--text)}
+  .btn-ghost:hover:not(:disabled){border-color:var(--gold);color:var(--gold-soft)}
+  .btn-radiant{background:var(--radiant);color:#04120b}
+  .btn-dire{background:var(--dire);color:#1a0403}
+  .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .btn-block{width:100%}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--faint);font-family:var(--ui);font-size:12px;text-transform:uppercase;letter-spacing:.2em;margin:20px 0}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .err{color:var(--dire);font-family:var(--ui);font-size:13px;margin-top:12px;min-height:16px}
+  .winner-tag{font-family:var(--display);font-weight:700;font-size:20px;color:var(--gold-soft);margin:2px 0 6px}
+  .prompt{color:var(--muted);font-size:14px;margin:0 0 16px}
+
+  /* lobby */
+  .code-box{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
+  .code-box .code{font-family:var(--ui);font-weight:800;font-size:34px;letter-spacing:.34em;color:var(--gold-soft);padding-left:.34em}
+  .copybtn{font-family:var(--ui);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);
+    border:1px solid var(--line);background:#0d141d;border-radius:8px;padding:8px 12px}
+  .copybtn:hover{color:var(--gold-soft);border-color:var(--gold)}
+  .players{text-align:left;margin:18px 0 4px;display:flex;flex-direction:column;gap:8px}
+  .prow{display:flex;align-items:center;gap:10px;background:#0a1017;border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--radiant);box-shadow:0 0 8px var(--radiant);flex-shrink:0}
+  .prow .pn{font-family:var(--ui);font-weight:600;font-size:15px;flex:1}
+  .badge{font-family:var(--ui);font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;padding:3px 8px;border-radius:20px}
+  .badge.cap{background:var(--gold);color:#2c2205}
+  .badge.spec{background:#1a2530;color:var(--muted)}
+  .badge.r{background:var(--radiant);color:#04120b} .badge.d{background:var(--dire);color:#1a0403}
+  .roster-cols{display:flex;gap:14px;text-align:left;margin-top:6px}
+  .roster-col{flex:1;min-width:0}
+  .rc-head{font-family:var(--ui);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rc-head.r{color:var(--radiant)} .rc-head.d{color:var(--dire)}
+  .r-in{width:100%;background:#0a1017;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 10px;font-size:14px;margin-bottom:7px}
+  .r-in:focus{outline:none;border-color:var(--gold)}
+
+  /* draft */
   #draft{flex:1;display:flex;flex-direction:column;min-height:0}
-  .topbar{
-    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
-    padding:14px 22px;border-bottom:1px solid var(--line);
-    background:linear-gradient(180deg,rgba(15,22,32,.9),transparent);
-  }
+  .topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px 22px;
+    border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(15,22,32,.9),transparent)}
   .clock-side{display:flex;align-items:center;gap:12px;font-family:var(--ui)}
   .clock-side.r{justify-content:flex-start}
   .clock-side.d{justify-content:flex-end}
@@ -111,20 +106,20 @@
   .big-timer{font-family:var(--ui);font-variant-numeric:tabular-nums;font-weight:700;font-size:40px;line-height:1;margin-top:2px}
   .big-timer.reserve-mode{color:var(--gold)}
   .turn-count{font-family:var(--ui);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-top:3px}
+  #roleBadge{font-family:var(--ui);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:4px;font-weight:700}
 
   .order-strip{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid var(--line)}
   .pip{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;
-    font-family:var(--ui);font-size:11px;font-weight:700;border:1px solid var(--line);
-    background:#0c131b;color:var(--faint);position:relative;transition:transform .15s}
+    font-family:var(--ui);font-size:11px;font-weight:700;border:1px solid var(--line);background:#0c131b;color:var(--faint);transition:transform .15s}
   .pip.r{color:var(--radiant)} .pip.d{color:var(--dire)}
   .pip.ban{border-style:dashed}
   .pip.done.r{background:var(--radiant-dim);border-color:rgba(70,201,139,.4)}
   .pip.done.d{background:var(--dire-dim);border-color:rgba(224,90,77,.4)}
-  .pip.active{transform:scale(1.28);border-color:var(--gold);box-shadow:0 0 0 2px rgba(216,180,90,.35),0 4px 14px -2px rgba(216,180,90,.5);z-index:2}
+  .pip.active{transform:scale(1.28);border-color:var(--gold);box-shadow:0 0 0 2px rgba(216,180,90,.35),0 4px 14px -2px rgba(216,180,90,.5)}
   .pip.active.r{background:var(--radiant);color:#04120b}
   .pip.active.d{background:var(--dire);color:#1a0403}
 
-  .arena{flex:1;display:grid;grid-template-columns:210px 1fr 210px;gap:0;min-height:0}
+  .arena{flex:1;display:grid;grid-template-columns:210px 1fr 210px;min-height:0}
   .board{padding:16px 14px;overflow-y:auto;border-top:2px solid transparent}
   .board.r{border-right:1px solid var(--line);background:linear-gradient(180deg,var(--radiant-dim),transparent 30%)}
   .board.d{border-left:1px solid var(--line);background:linear-gradient(180deg,var(--dire-dim),transparent 30%)}
@@ -132,70 +127,56 @@
   .board.active-turn.d{border-top-color:var(--dire);box-shadow:inset 0 12px 30px -18px var(--dire)}
   .board h3{font-family:var(--display);font-size:20px;font-weight:900;text-align:center;margin-bottom:2px}
   .board.r h3{color:var(--radiant)} .board.d h3{color:var(--dire)}
-  .board .who{text-align:center;font-family:var(--ui);font-size:12px;color:var(--muted);margin-bottom:14px;
-    text-transform:uppercase;letter-spacing:.12em;min-height:14px}
+  .board .who{text-align:center;font-family:var(--ui);font-size:12px;color:var(--muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:.12em;min-height:14px}
   .slots-label{font-family:var(--ui);text-transform:uppercase;letter-spacing:.18em;font-size:10px;color:var(--faint);margin:0 0 7px}
-  .pick-slot{display:flex;align-items:center;gap:9px;height:44px;border-radius:8px;margin-bottom:7px;
-    background:#0a1017;border:1px solid var(--line);overflow:hidden;padding-right:9px}
+  .pick-slot{display:flex;align-items:center;gap:9px;height:44px;border-radius:8px;margin-bottom:7px;background:#0a1017;border:1px solid var(--line);overflow:hidden;padding-right:9px}
   .pick-slot .thumb{width:60px;height:100%;background-size:cover;background-position:center;flex-shrink:0;background-color:#111a24}
+  .slot-txt{display:flex;flex-direction:column;justify-content:center;line-height:1.12;min-width:0}
   .pick-slot .nm{font-family:var(--ui);font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pick-slot.empty .nm{color:var(--faint);font-weight:500}
-  .slot-txt{display:flex;flex-direction:column;justify-content:center;line-height:1.12;min-width:0}
   .ptag{font-family:var(--ui);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .roster-cols{display:flex;gap:14px;text-align:left;margin-top:6px}
-  .roster-col{flex:1;min-width:0}
-  .rc-head{font-family:var(--ui);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rc-head.r{color:var(--radiant)} .rc-head.d{color:var(--dire)}
-  .r-in{width:100%;background:#0a1017;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 10px;font-size:14px;margin-bottom:7px}
-  .r-in:focus{outline:none;border-color:var(--gold)}
   .board.r .pick-slot.filled{border-color:rgba(70,201,139,.45)}
   .board.d .pick-slot.filled{border-color:rgba(224,90,77,.45)}
   .ban-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-  .ban-chip{width:38px;height:38px;border-radius:7px;background:#0a1017;border:1px solid var(--line);
-    background-size:cover;background-position:center;position:relative;filter:grayscale(.7) brightness(.6)}
+  .ban-chip{width:38px;height:38px;border-radius:7px;background:#0a1017;border:1px solid var(--line);background-size:cover;background-position:center;position:relative;filter:grayscale(.7) brightness(.6)}
   .ban-chip.empty{filter:none}
-  .ban-chip.filled::after{content:"";position:absolute;inset:0;background:
-    linear-gradient(45deg,transparent 43%,var(--dire) 46%,var(--dire) 54%,transparent 57%);opacity:.85}
-  .ban-chip.skip{display:flex;align-items:center;justify-content:center;color:var(--faint);font-family:var(--ui);font-size:16px}
+  .ban-chip.filled::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 43%,var(--dire) 46%,var(--dire) 54%,transparent 57%);opacity:.85}
+  .ban-chip.skip{display:flex;align-items:center;justify-content:center;color:var(--faint);font-family:var(--ui);font-size:16px;filter:none}
 
   .pool{display:flex;flex-direction:column;min-height:0}
   .pool-head{display:flex;gap:10px;align-items:center;padding:12px 16px 10px}
   .search{flex:1;position:relative}
-  .search input{width:100%;background:#0a1017;border:1px solid var(--line);color:var(--text);
-    border-radius:9px;padding:10px 12px 10px 34px;font-size:14px}
+  .search input{width:100%;background:#0a1017;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px 10px 34px;font-size:14px}
   .search input:focus{outline:none;border-color:var(--gold)}
   .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
   .pool-count{font-family:var(--ui);font-size:12px;color:var(--muted);white-space:nowrap}
-  .grid{flex:1;overflow-y:auto;padding:4px 16px 16px;
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;align-content:start}
-  .hero{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:1px solid var(--line);
-    background:#0d141d;cursor:pointer;transition:transform .1s ease,border-color .12s}
-  .hero .img{position:absolute;inset:0;background-size:cover;background-position:center top;
-    background-image:linear-gradient(160deg,#1b2735,#0d141d)}
-  .hero .nm{position:absolute;left:0;right:0;bottom:0;padding:12px 6px 4px;
-    font-family:var(--ui);font-weight:600;font-size:11px;line-height:1.05;
-    background:linear-gradient(transparent,rgba(6,10,15,.92));text-shadow:0 1px 2px #000}
-  .hero:not(.used):hover{transform:translateY(-2px);border-color:var(--gold)}
-  .hero.tentative{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 8px 20px -4px rgba(216,180,90,.6);z-index:2}
+  .grid{flex:1;overflow-y:auto;padding:4px 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;align-content:start}
+  .grid.locked{opacity:.85}
+  .hero{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#0d141d;cursor:default;transition:transform .1s,border-color .12s}
+  .grid.mine .hero:not(.used){cursor:pointer}
+  .hero .img{position:absolute;inset:0;background-size:cover;background-position:center top;background-image:linear-gradient(160deg,#1b2735,#0d141d)}
+  .hero .nm{position:absolute;left:0;right:0;bottom:0;padding:12px 6px 4px;font-family:var(--ui);font-weight:600;font-size:11px;line-height:1.05;background:linear-gradient(transparent,rgba(6,10,15,.92));text-shadow:0 1px 2px #000}
+  .grid.mine .hero:not(.used):hover{transform:translateY(-2px);border-color:var(--gold)}
+  .hero.tentative{z-index:2}
   .hero.tentative.r{box-shadow:0 0 0 2px var(--radiant),0 8px 20px -4px rgba(70,201,139,.6)}
   .hero.tentative.d{box-shadow:0 0 0 2px var(--dire),0 8px 20px -4px rgba(224,90,77,.6)}
-  .hero.used{cursor:default;pointer-events:none}
+  .hero.used{pointer-events:none}
   .hero.used .img{filter:grayscale(1) brightness(.32)}
   .hero.used .nm{color:var(--faint)}
-  .hero.pick-r::before,.hero.pick-d::before,.hero.ban-mark::before{
-    content:"";position:absolute;inset:0;z-index:1}
+  .hero.pick-r::before,.hero.pick-d::before,.hero.ban-mark::before{content:"";position:absolute;inset:0;z-index:1}
   .hero.pick-r::before{border:2px solid var(--radiant);border-radius:8px;box-shadow:inset 0 0 20px rgba(70,201,139,.4)}
   .hero.pick-d::before{border:2px solid var(--dire);border-radius:8px;box-shadow:inset 0 0 20px rgba(224,90,77,.4)}
   .hero.ban-mark::before{background:linear-gradient(45deg,transparent 44%,rgba(224,90,77,.9) 47%,rgba(224,90,77,.9) 53%,transparent 56%)}
 
-  .lockbar{display:flex;align-items:center;gap:12px;justify-content:center;padding:12px 16px;
-    border-top:1px solid var(--line);background:var(--bg2);min-height:64px}
+  .lockbar{display:flex;align-items:center;gap:12px;justify-content:center;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg2);min-height:64px}
   .lockbar .hint{font-family:var(--ui);color:var(--muted);font-size:14px}
   .lock-btn{padding:13px 28px;font-size:16px}
   .lock-btn.r{background:var(--radiant);color:#04120b}
   .lock-btn.d{background:var(--dire);color:#1a0403}
+  .conn-warn{background:var(--dire-dim);border-bottom:1px solid rgba(224,90,77,.4);color:var(--gold-soft);
+    font-family:var(--ui);font-size:13px;text-align:center;padding:8px}
 
-  /* ---------- RESULT ---------- */
+  /* result */
   #result{flex:1;display:flex;flex-direction:column;align-items:center;padding:30px 20px;overflow-y:auto}
   #result h2{font-family:var(--display);font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
   .result-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:26px;align-items:start;width:min(920px,100%)}
@@ -203,8 +184,7 @@
   .team-col h3{font-family:var(--display);font-size:26px;font-weight:900;text-align:center;margin-bottom:3px}
   .team-col.r h3{color:var(--radiant)} .team-col.d h3{color:var(--dire)}
   .team-col .cn{text-align:center;color:var(--muted);font-family:var(--ui);margin-bottom:16px;font-size:14px}
-  .res-pick{display:flex;align-items:center;gap:10px;height:52px;border-radius:9px;margin-bottom:8px;
-    background:var(--panel-solid);border:1px solid var(--line);overflow:hidden;padding-right:10px}
+  .res-pick{display:flex;align-items:center;gap:10px;height:52px;border-radius:9px;margin-bottom:8px;background:var(--panel-solid);border:1px solid var(--line);overflow:hidden;padding-right:10px}
   .res-pick .thumb{width:72px;height:100%;background-size:cover;background-position:center;flex-shrink:0}
   .res-pick .nm{font-family:var(--ui);font-weight:600;font-size:15px}
   .res-bans{margin-top:14px}
@@ -212,16 +192,14 @@
   .res-bans .row{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
   .res-bans .chip{width:34px;height:34px;border-radius:6px;background-size:cover;background-position:center;filter:grayscale(.7) brightness(.55);background-color:#0a1017}
   .result-actions{margin-top:30px;display:flex;gap:12px}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel-solid);
-    border:1px solid var(--gold);color:var(--gold-soft);padding:11px 20px;border-radius:10px;font-family:var(--ui);
-    font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel-solid);border:1px solid var(--gold);color:var(--gold-soft);padding:11px 20px;border-radius:10px;font-family:var(--ui);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
   .toast.show{opacity:1}
 
   @media (max-width:820px){
     .arena{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
-    .board{max-height:150px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+    .board{max-height:150px;display:flex;flex-wrap:wrap;gap:10px}
     .board h3,.board .who{width:100%}
-    .board .picks,.board .bans-wrap{flex:1;min-width:160px}
+    .board .picks,.board .bans-wrap{flex:1;min-width:150px}
     .center-clock{min-width:0}
     .result-grid{grid-template-columns:1fr;gap:14px}.vs{display:none}
   }
@@ -231,35 +209,36 @@
 <body>
 <div class="wrap">
 
-  <!-- ============ SETUP ============ -->
-  <section id="setup">
-    <div class="toss-card">
+  <!-- ===== LANDING ===== -->
+  <section id="landing" class="center-screen">
+    <div class="card">
       <div class="eyebrow">Dota 2 · Captains Mode</div>
-      <h1>The Draft</h1>
-      <p class="sub">Two captains. Seven bans each, five picks each. Win the toss, choose your ground.</p>
-
-      <div id="s-names">
-        <div class="names">
-          <div class="field"><label>Captain One</label><input id="capA" value="Captain One" maxlength="20"></div>
-          <div class="field"><label>Captain Two</label><input id="capB" value="Captain Two" maxlength="20"></div>
-        </div>
-        <div class="coin" id="coin">?</div>
-        <div class="btn-row"><button class="btn btn-gold" id="flipBtn">Flip the coin</button></div>
-        <div class="settings">
-          <span>Tournament timers</span>
-          <button class="toggle on" id="timerToggle" aria-label="Toggle timers"><span class="knob"></span></button>
-          <span id="timerState">130s reserve · on</span>
-        </div>
-      </div>
-
-      <div id="s-choose" class="hidden"></div>
+      <h1>Online Draft</h1>
+      <p class="sub">Create a room, share the code, and draft head-to-head from anywhere.</p>
+      <div class="field"><label>Your name</label><input id="nameIn" maxlength="20" placeholder="e.g. Haziq"></div>
+      <button class="btn btn-gold btn-block" id="createBtn">Create a draft</button>
+      <div class="divider">or join</div>
+      <div class="field"><input id="codeIn" class="code-in" maxlength="5" placeholder="CODE"></div>
+      <button class="btn btn-ghost btn-block" id="joinBtn">Join with code</button>
+      <div class="err" id="landErr"></div>
     </div>
   </section>
 
-  <!-- ============ DRAFT ============ -->
+  <!-- ===== LOBBY / SETUP ===== -->
+  <section id="lobby" class="center-screen hidden">
+    <div class="card">
+      <div class="eyebrow">Room</div>
+      <div class="code-box"><span class="code" id="roomCode">—</span><button class="copybtn" id="copyLink">Copy link</button></div>
+      <div class="players" id="playerList"></div>
+      <div id="setupArea"></div>
+    </div>
+  </section>
+
+  <!-- ===== DRAFT ===== -->
   <section id="draft" class="hidden">
+    <div class="conn-warn hidden" id="connWarn"></div>
     <div class="topbar">
-      <div class="clock-side r" id="sideR">
+      <div class="clock-side r">
         <div class="cap"><span class="role">Radiant</span><span class="nm" id="nmR">—</span></div>
         <div class="reserve">Bonus <b id="resR">130</b></div>
       </div>
@@ -267,30 +246,20 @@
         <div class="phase-label" id="phaseLabel">—</div>
         <div class="big-timer" id="bigTimer">30</div>
         <div class="turn-count" id="turnCount">Turn 1 / 24</div>
+        <div id="roleBadge"></div>
       </div>
-      <div class="clock-side d" id="sideD">
+      <div class="clock-side d">
         <div class="reserve">Bonus <b id="resD">130</b></div>
         <div class="cap"><span class="role">Dire</span><span class="nm" id="nmD">—</span></div>
       </div>
     </div>
-
     <div class="order-strip" id="orderStrip"></div>
-
     <div class="arena">
-      <!-- Radiant board -->
       <div class="board r" id="boardR">
         <h3>Radiant</h3><div class="who" id="whoR"></div>
-        <div class="picks">
-          <p class="slots-label">Picks</p>
-          <div id="picksR"></div>
-        </div>
-        <div class="bans-wrap">
-          <p class="slots-label">Bans</p>
-          <div class="ban-row" id="bansR"></div>
-        </div>
+        <div class="picks"><p class="slots-label">Picks</p><div id="picksR"></div></div>
+        <div class="bans-wrap"><p class="slots-label">Bans</p><div class="ban-row" id="bansR"></div></div>
       </div>
-
-      <!-- Pool -->
       <div class="pool">
         <div class="pool-head">
           <div class="search">
@@ -300,27 +269,17 @@
           <div class="pool-count" id="poolCount"></div>
         </div>
         <div class="grid" id="grid"></div>
-        <div class="lockbar" id="lockbar">
-          <span class="hint" id="lockHint">Select a hero to continue.</span>
-        </div>
+        <div class="lockbar" id="lockbar"><span class="hint">—</span></div>
       </div>
-
-      <!-- Dire board -->
       <div class="board d" id="boardD">
         <h3>Dire</h3><div class="who" id="whoD"></div>
-        <div class="picks">
-          <p class="slots-label">Picks</p>
-          <div id="picksD"></div>
-        </div>
-        <div class="bans-wrap">
-          <p class="slots-label">Bans</p>
-          <div class="ban-row" id="bansD"></div>
-        </div>
+        <div class="picks"><p class="slots-label">Picks</p><div id="picksD"></div></div>
+        <div class="bans-wrap"><p class="slots-label">Bans</p><div class="ban-row" id="bansD"></div></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ RESULT ============ -->
+  <!-- ===== RESULT ===== -->
   <section id="result" class="hidden">
     <h2>Draft Complete</h2>
     <div class="result-grid">
@@ -330,356 +289,466 @@
       <div class="team-col d"><h3>Dire</h3><div class="cn" id="rcnD"></div><div id="rpicksD"></div>
         <div class="res-bans"><div class="lbl">Bans</div><div class="row" id="rbansD"></div></div></div>
     </div>
-    <div class="result-actions">
-      <button class="btn btn-ghost" id="copyBtn">Copy draft</button>
-      <button class="btn btn-gold" id="restartBtn">New draft</button>
-    </div>
+    <div class="result-actions" id="resultActions"></div>
   </section>
 
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
 /* ============================================================
-   CAPTAINS MODE — draft order (patch 7.34+, current in 7.40).
-   Bans 3-2-2 (first pick) / 4-1-2 (second pick); picks 1-3-1 both.
-   's' = which team by pick priority: 'first' or 'second'.
-   This is the one place to tweak if Valve changes the order.
+   Captains Mode — Online. Host-authoritative over Firebase RTDB.
+   The room creator's browser is the "brain": it runs the draft
+   engine and writes state; everyone else mirrors it and sends
+   their moves through an input queue.
 ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDgIozDuy33Ib_LlU8tI12izSRZmThCX5o",
+  authDomain: "dota2-draft-3d5cc.firebaseapp.com",
+  databaseURL: "https://dota2-draft-3d5cc-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dota2-draft-3d5cc",
+  storageBucket: "dota2-draft-3d5cc.firebasestorage.app",
+  messagingSenderId: "715227665905",
+  appId: "1:715227665905:web:d0eb2e5c038ae21b1de050"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ---- draft order (patch 7.34+): 3-2-2 / 4-1-2 bans, 1-3-1 picks ---- */
 const DRAFT_ORDER = [
-  {t:'ban', s:'first'},  {t:'ban', s:'first'},  {t:'ban', s:'second'}, {t:'ban', s:'second'},
-  {t:'ban', s:'first'},  {t:'ban', s:'second'}, {t:'ban', s:'second'},                        // first ban phase (7): first,first,second,second,first,second,second
-  {t:'pick',s:'first'},  {t:'pick',s:'second'},                                                // first pick phase (2)
-  {t:'ban', s:'first'},  {t:'ban', s:'first'},  {t:'ban', s:'second'},                         // second ban phase (3)
-  {t:'pick',s:'second'}, {t:'pick',s:'first'},  {t:'pick',s:'first'},                          // second pick phase (6)
-  {t:'pick',s:'second'}, {t:'pick',s:'second'}, {t:'pick',s:'first'},
-  {t:'ban', s:'first'},  {t:'ban', s:'second'}, {t:'ban', s:'first'},  {t:'ban', s:'second'},  // third ban phase (4)
-  {t:'pick',s:'first'},  {t:'pick',s:'second'}                                                 // third pick phase (2)
+  {t:'ban',s:'first'},{t:'ban',s:'first'},{t:'ban',s:'second'},{t:'ban',s:'second'},
+  {t:'ban',s:'first'},{t:'ban',s:'second'},{t:'ban',s:'second'},
+  {t:'pick',s:'first'},{t:'pick',s:'second'},
+  {t:'ban',s:'first'},{t:'ban',s:'first'},{t:'ban',s:'second'},
+  {t:'pick',s:'second'},{t:'pick',s:'first'},{t:'pick',s:'first'},
+  {t:'pick',s:'second'},{t:'pick',s:'second'},{t:'pick',s:'first'},
+  {t:'ban',s:'first'},{t:'ban',s:'second'},{t:'ban',s:'first'},{t:'ban',s:'second'},
+  {t:'pick',s:'first'},{t:'pick',s:'second'}
 ];
-const STD_TIME = i => i < 7 ? 15 : 30;   // first-phase bans get 15s, everything else 30s
+const STD_TIME = i => i < 7 ? 15 : 30;
 const RESERVE = 130;
 
-/* ---------- hero roster (npc slug → Steam CDN portrait) ---------- */
-const CDN = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/';
-const RAW = "Abaddon:abaddon,Alchemist:alchemist,Ancient Apparition:ancient_apparition,Anti-Mage:antimage,Arc Warden:arc_warden,Axe:axe,Bane:bane,Batrider:batrider,Beastmaster:beastmaster,Bloodseeker:bloodseeker,Bounty Hunter:bounty_hunter,Brewmaster:brewmaster,Bristleback:bristleback,Broodmother:broodmother,Centaur Warrunner:centaur,Chaos Knight:chaos_knight,Chen:chen,Clinkz:clinkz,Clockwerk:rattletrap,Crystal Maiden:crystal_maiden,Dark Seer:dark_seer,Dark Willow:dark_willow,Dawnbreaker:dawnbreaker,Dazzle:dazzle,Death Prophet:death_prophet,Disruptor:disruptor,Doom:doom_bringer,Dragon Knight:dragon_knight,Drow Ranger:drow_ranger,Earth Spirit:earth_spirit,Earthshaker:earthshaker,Elder Titan:elder_titan,Ember Spirit:ember_spirit,Enchantress:enchantress,Enigma:enigma,Faceless Void:faceless_void,Grimstroke:grimstroke,Gyrocopter:gyrocopter,Hoodwink:hoodwink,Huskar:huskar,Invoker:invoker,Io:wisp,Jakiro:jakiro,Juggernaut:juggernaut,Keeper of the Light:keeper_of_the_light,Kez:kez,Kunkka:kunkka,Legion Commander:legion_commander,Leshrac:leshrac,Lich:lich,Lifestealer:life_stealer,Lina:lina,Lion:lion,Lone Druid:lone_druid,Luna:luna,Lycan:lycan,Magnus:magnataur,Marci:marci,Mars:mars,Medusa:medusa,Meepo:meepo,Mirana:mirana,Monkey King:monkey_king,Morphling:morphling,Muerta:muerta,Naga Siren:naga_siren,Nature's Prophet:furion,Necrophos:necrolyte,Night Stalker:night_stalker,Nyx Assassin:nyx_assassin,Ogre Magi:ogre_magi,Omniknight:omniknight,Oracle:oracle,Outworld Destroyer:obsidian_destroyer,Pangolier:pangolier,Phantom Assassin:phantom_assassin,Phantom Lancer:phantom_lancer,Phoenix:phoenix,Primal Beast:primal_beast,Puck:puck,Pudge:pudge,Pugna:pugna,Queen of Pain:queenofpain,Razor:razor,Riki:riki,Ringmaster:ringmaster,Rubick:rubick,Sand King:sand_king,Shadow Demon:shadow_demon,Shadow Fiend:nevermore,Shadow Shaman:shadow_shaman,Silencer:silencer,Skywrath Mage:skywrath_mage,Slardar:slardar,Slark:slark,Snapfire:snapfire,Sniper:sniper,Spectre:spectre,Spirit Breaker:spirit_breaker,Storm Spirit:storm_spirit,Sven:sven,Techies:techies,Templar Assassin:templar_assassin,Terrorblade:terrorblade,Tidehunter:tidehunter,Timbersaw:shredder,Tinker:tinker,Tiny:tiny,Treant Protector:treant,Troll Warlord:troll_warlord,Tusk:tusk,Underlord:abyssal_underlord,Undying:undying,Ursa:ursa,Vengeful Spirit:vengefulspirit,Venomancer:venomancer,Viper:viper,Visage:visage,Void Spirit:void_spirit,Warlock:warlock,Weaver:weaver,Windranger:windrunner,Winter Wyvern:winter_wyvern,Witch Doctor:witch_doctor,Wraith King:skeleton_king,Zeus:zuus";
-let HEROES = RAW.split(',').map((s,i)=>{const[n,slug]=s.split(':');return{id:i,name:n,img:CDN+slug+'.png'};});
+/* ---- heroes (identical list for every client so ids match) ---- */
+const CDN='https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/';
+const RAW="Abaddon:abaddon,Alchemist:alchemist,Ancient Apparition:ancient_apparition,Anti-Mage:antimage,Arc Warden:arc_warden,Axe:axe,Bane:bane,Batrider:batrider,Beastmaster:beastmaster,Bloodseeker:bloodseeker,Bounty Hunter:bounty_hunter,Brewmaster:brewmaster,Bristleback:bristleback,Broodmother:broodmother,Centaur Warrunner:centaur,Chaos Knight:chaos_knight,Chen:chen,Clinkz:clinkz,Clockwerk:rattletrap,Crystal Maiden:crystal_maiden,Dark Seer:dark_seer,Dark Willow:dark_willow,Dawnbreaker:dawnbreaker,Dazzle:dazzle,Death Prophet:death_prophet,Disruptor:disruptor,Doom:doom_bringer,Dragon Knight:dragon_knight,Drow Ranger:drow_ranger,Earth Spirit:earth_spirit,Earthshaker:earthshaker,Elder Titan:elder_titan,Ember Spirit:ember_spirit,Enchantress:enchantress,Enigma:enigma,Faceless Void:faceless_void,Grimstroke:grimstroke,Gyrocopter:gyrocopter,Hoodwink:hoodwink,Huskar:huskar,Invoker:invoker,Io:wisp,Jakiro:jakiro,Juggernaut:juggernaut,Keeper of the Light:keeper_of_the_light,Kez:kez,Kunkka:kunkka,Legion Commander:legion_commander,Leshrac:leshrac,Lich:lich,Lifestealer:life_stealer,Lina:lina,Lion:lion,Lone Druid:lone_druid,Luna:luna,Lycan:lycan,Magnus:magnataur,Marci:marci,Mars:mars,Medusa:medusa,Meepo:meepo,Mirana:mirana,Monkey King:monkey_king,Morphling:morphling,Muerta:muerta,Naga Siren:naga_siren,Nature's Prophet:furion,Necrophos:necrolyte,Night Stalker:night_stalker,Nyx Assassin:nyx_assassin,Ogre Magi:ogre_magi,Omniknight:omniknight,Oracle:oracle,Outworld Destroyer:obsidian_destroyer,Pangolier:pangolier,Phantom Assassin:phantom_assassin,Phantom Lancer:phantom_lancer,Phoenix:phoenix,Primal Beast:primal_beast,Puck:puck,Pudge:pudge,Pugna:pugna,Queen of Pain:queenofpain,Razor:razor,Riki:riki,Ringmaster:ringmaster,Rubick:rubick,Sand King:sand_king,Shadow Demon:shadow_demon,Shadow Fiend:nevermore,Shadow Shaman:shadow_shaman,Silencer:silencer,Skywrath Mage:skywrath_mage,Slardar:slardar,Slark:slark,Snapfire:snapfire,Sniper:sniper,Spectre:spectre,Spirit Breaker:spirit_breaker,Storm Spirit:storm_spirit,Sven:sven,Techies:techies,Templar Assassin:templar_assassin,Terrorblade:terrorblade,Tidehunter:tidehunter,Timbersaw:shredder,Tinker:tinker,Tiny:tiny,Treant Protector:treant,Troll Warlord:troll_warlord,Tusk:tusk,Underlord:abyssal_underlord,Undying:undying,Ursa:ursa,Vengeful Spirit:vengefulspirit,Venomancer:venomancer,Viper:viper,Visage:visage,Void Spirit:void_spirit,Warlock:warlock,Weaver:weaver,Windranger:windrunner,Winter Wyvern:winter_wyvern,Witch Doctor:witch_doctor,Wraith King:skeleton_king,Zeus:zuus";
+const HEROES=RAW.split(',').map((s,i)=>{const[n,slug]=s.split(':');return{id:i,name:n,img:CDN+slug+'.png'};});
+const heroById=id=>HEROES[id];
 
-/* Try to refresh from the live roster (works once deployed / when network allowed;
-   harmless if blocked — the bundled list stands). Only swaps in before the draft starts. */
-fetch('https://api.opendota.com/api/heroStats').then(r=>r.json()).then(list=>{
-  if(!Array.isArray(list)||!list.length||S.screen!=='setup')return;
-  HEROES = list.filter(h=>h.localized_name&&h.img)
-    .map(h=>({id:h.id,name:h.localized_name,img:'https://cdn.cloudflare.steamstatic.com'+h.img.split('?')[0]}))
-    .sort((a,b)=>a.name.localeCompare(b.name));
-}).catch(()=>{});
-
-/* ---------- state ---------- */
-const S = {
-  screen:'setup', timersOn:true,
-  caps:{radiant:'Radiant',dire:'Dire'}, firstPick:'radiant',
-  step:0, tentative:null,
-  used:new Set(),
-  picks:{radiant:[],dire:[]}, bans:{radiant:[],dire:[]}, roster:{radiant:[],dire:[]},
-  std:30, reserve:{radiant:RESERVE,dire:RESERVE}, timer:null
-};
+/* ---- identity / helpers ---- */
+function getUid(){try{let u=localStorage.getItem('cmUid');if(!u){u='u'+Math.random().toString(36).slice(2,10);localStorage.setItem('cmUid',u);}return u;}catch(e){return 'u'+Math.random().toString(36).slice(2,10);}}
+const uid=getUid();
 const $=id=>document.getElementById(id);
-const other=s=>s==='radiant'?'dire':'radiant';
-const sideOf=i=>DRAFT_ORDER[i].s==='first'?S.firstPick:other(S.firstPick);
-const heroById=id=>HEROES.find(h=>h.id===id);
+const otherSide=s=>s==='radiant'?'dire':'radiant';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const activeSide=R=>{const st=DRAFT_ORDER[R.step];return st.s==='first'?R.firstPick:otherSide(R.firstPick);};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
 
-/* ============ SETUP FLOW ============ */
-$('timerToggle').onclick=()=>{
-  S.timersOn=!S.timersOn;
-  $('timerToggle').classList.toggle('on',S.timersOn);
-  $('timerState').textContent=S.timersOn?'130s reserve · on':'relaxed · off';
+/* Firebase RTDB drops empty objects/arrays — re-hydrate them so reads never hit undefined */
+function normalize(R){
+  R.seats=R.seats||{}; R.caps=R.caps||{}; R.players=R.players||{}; R.capOrder=R.capOrder||[];
+  R.setup=R.setup||{step:'idle'};
+  R.roster=R.roster||{}; R.roster.radiant=R.roster.radiant||[]; R.roster.dire=R.roster.dire||[];
+  R.picks=R.picks||{}; R.picks.radiant=R.picks.radiant||[]; R.picks.dire=R.picks.dire||[];
+  R.bans=R.bans||{}; R.bans.radiant=R.bans.radiant||[]; R.bans.dire=R.bans.dire||[];
+  R.reserve=R.reserve||{radiant:RESERVE,dire:RESERVE};
+}
+
+/* ---- session ---- */
+let code=null, roomRef=null, R=null, isHost=false, myName='', draftBuilt=false, builtFirstPick=null, lastResolvedStep=-1, presence={};
+
+/* ============ LANDING ============ */
+$('createBtn').onclick=()=>{
+  const n=$('nameIn').value.trim(); if(!n)return err('Enter your name first.');
+  myName=n; code=genCode(); isHost=true;
+  const init={phase:'lobby',host:uid,timersOn:true,players:{},capOrder:[],setup:{step:'idle'},
+    caps:{},seats:{},firstPick:null,roster:{radiant:[],dire:[]},
+    step:0,picks:{radiant:[],dire:[]},bans:{radiant:[],dire:[]},tentative:null,clock:null,reserve:{radiant:RESERVE,dire:RESERVE}};
+  roomRef=db.ref('rooms/'+code);
+  roomRef.set(init).then(()=>enterRoom()).catch(e=>err('Could not create room: '+e.message));
 };
-$('flipBtn').onclick=()=>{
-  const a=$('capA').value.trim()||'Captain One', b=$('capB').value.trim()||'Captain Two';
-  const coin=$('coin'); coin.classList.remove('flipping'); void coin.offsetWidth; coin.classList.add('flipping');
-  const winnerIsA = Math.random()<0.5;
-  setTimeout(()=>{
-    coin.textContent = winnerIsA?'I':'II';
-    tossWinner = {name:winnerIsA?a:b, other:winnerIsA?b:a};
-    names={a,b};
-    renderWinnerChoice();
-  },1050);
+$('joinBtn').onclick=()=>{
+  const n=$('nameIn').value.trim(); if(!n)return err('Enter your name first.');
+  const c=$('codeIn').value.trim().toUpperCase(); if(c.length<4)return err('Enter a valid room code.');
+  myName=n; code=c; roomRef=db.ref('rooms/'+code);
+  roomRef.child('host').get().then(s=>{
+    if(!s.exists())return err('No room with that code.');
+    isHost=(s.val()===uid);
+    enterRoom();
+  }).catch(e=>err('Could not join: '+e.message));
 };
-let tossWinner=null, names=null, choice={};
+$('codeIn').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase());
+function err(m){$('landErr').textContent=m;}
+function genCode(){let c='';const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c;}
 
-function renderWinnerChoice(){
-  $('s-names').classList.add('hidden');
-  const el=$('s-choose'); el.classList.remove('hidden'); el.className='fade-in';
-  el.innerHTML=`
-    <div class="winner-tag">${esc(tossWinner.name)} wins the toss</div>
-    <p class="prompt">Claim one advantage — the other captain gets the remaining choice.</p>
-    <div class="btn-row">
-      <button class="btn btn-ghost" data-pick="side">Choose side</button>
-      <button class="btn btn-ghost" data-pick="order">Choose draft order</button>
-    </div>`;
-  el.querySelector('[data-pick="side"]').onclick=()=>winnerPicksSide();
-  el.querySelector('[data-pick="order"]').onclick=()=>winnerPicksOrder();
-}
-function winnerPicksSide(){
-  const el=$('s-choose'); el.className='fade-in';
-  el.innerHTML=`<div class="winner-tag">${esc(tossWinner.name)} — pick your side</div>
-    <p class="prompt">${esc(tossWinner.other)} will choose who drafts first.</p>
-    <div class="btn-row">
-      <button class="btn btn-radiant" data-s="radiant">Radiant</button>
-      <button class="btn btn-dire" data-s="dire">Dire</button></div>`;
-  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
-    const side=b.dataset.s; choice.winnerSide=side;
-    S.caps[side]=tossWinner.name; S.caps[other(side)]=tossWinner.other;
-    loserPicksOrder();
-  });
-}
-function loserPicksOrder(){
-  const el=$('s-choose'); el.className='fade-in';
-  el.innerHTML=`<div class="winner-tag">${esc(tossWinner.other)} — pick draft order</div>
-    <p class="prompt">First pick grabs a hero earliest; second pick gets the final counter.</p>
-    <div class="btn-row">
-      <button class="btn btn-gold" data-o="first">Pick first</button>
-      <button class="btn btn-ghost" data-o="second">Pick second</button></div>`;
-  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
-    // loser is on the opposite side of the winner
-    const loserSide=other(choice.winnerSide);
-    S.firstPick = b.dataset.o==='first' ? loserSide : choice.winnerSide;
-    rosterStep();
-  });
-}
-function winnerPicksOrder(){
-  const el=$('s-choose'); el.className='fade-in';
-  el.innerHTML=`<div class="winner-tag">${esc(tossWinner.name)} — pick draft order</div>
-    <p class="prompt">${esc(tossWinner.other)} will choose the side.</p>
-    <div class="btn-row">
-      <button class="btn btn-gold" data-o="first">Pick first</button>
-      <button class="btn btn-ghost" data-o="second">Pick second</button></div>`;
-  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
-    choice.winnerOrder=b.dataset.o; loserPicksSide();
-  });
-}
-function loserPicksSide(){
-  const el=$('s-choose'); el.className='fade-in';
-  el.innerHTML=`<div class="winner-tag">${esc(tossWinner.other)} — pick your side</div>
-    <div class="btn-row">
-      <button class="btn btn-radiant" data-s="radiant">Radiant</button>
-      <button class="btn btn-dire" data-s="dire">Dire</button></div>`;
-  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
-    const loserSide=b.dataset.s, winnerSide=other(loserSide);
-    S.caps[loserSide]=tossWinner.other; S.caps[winnerSide]=tossWinner.name;
-    S.firstPick = choice.winnerOrder==='first'?winnerSide:loserSide;
-    rosterStep();
-  });
+/* ============ ROOM WIRING ============ */
+function enterRoom(){
+  $('landing').classList.add('hidden');
+  // presence with auto-cleanup on disconnect
+  const pRef=db.ref('rooms/'+code+'/presence/'+uid);
+  pRef.set({name:myName,ts:firebase.database.ServerValue.TIMESTAMP});
+  pRef.onDisconnect().remove();
+  // everyone listens to the room
+  roomRef.on('value',s=>{ R=s.val(); if(R){ normalize(R); renderRoom(R); } });
+  // host duties
+  if(isHost){
+    db.ref('rooms/'+code+'/presence').on('value',s=>{ presence=s.val()||{}; hostAssign(); });
+    db.ref('rooms/'+code+'/inputs').on('child_added',s=>{ const inp=s.val(); s.ref.remove(); if(isHost&&inp) handleInput(inp); });
+  } else {
+    db.ref('rooms/'+code+'/presence').on('value',s=>{ presence=s.val()||{}; if(R)renderRoom(R); });
+  }
+  try{history.replaceState(null,'',location.pathname+'?room='+code);}catch(e){}
 }
 
-/* ---------- optional team rosters ---------- */
-function rosterStep(){
-  const el=$('s-choose'); el.className='fade-in';
-  const inputs=side=>[0,1,2,3,4].map(i=>
-    `<input class="r-in" data-side="${side}" data-i="${i}" placeholder="Player ${i+1}" maxlength="18">`).join('');
-  el.innerHTML=`
-    <div class="winner-tag">Team rosters</div>
-    <p class="prompt">Optional — add each side's five players so captains remember who every pick is for.</p>
-    <div class="roster-cols">
-      <div class="roster-col"><div class="rc-head r">${esc(S.caps.radiant)} · Radiant</div>${inputs('radiant')}</div>
-      <div class="roster-col"><div class="rc-head d">${esc(S.caps.dire)} · Dire</div>${inputs('dire')}</div>
-    </div>
-    <div class="btn-row" style="margin-top:20px">
-      <button class="btn btn-ghost" id="skipRoster">Skip</button>
-      <button class="btn btn-gold" id="startWithRoster">Start draft</button>
-    </div>`;
-  const collect=()=>{['radiant','dire'].forEach(s=>{
-    S.roster[s]=[0,1,2,3,4].map(i=>el.querySelector(`.r-in[data-side="${s}"][data-i="${i}"]`).value.trim());
-  });};
-  $('skipRoster').onclick=()=>{S.roster={radiant:[],dire:[]};startDraft();};
-  $('startWithRoster').onclick=()=>{collect();startDraft();};
+/* host: assign captain/spectator roles by arrival order (only while in lobby) */
+function hostAssign(){
+  if(!isHost||!R||R.phase!=='lobby')return;
+  const ids=Object.keys(presence).sort((a,b)=>(presence[a].ts||0)-(presence[b].ts||0));
+  const players={}, capOrder=[];
+  ids.forEach(id=>{ const role=capOrder.length<2?'captain':'spectator'; if(role==='captain')capOrder.push(id); players[id]={name:presence[id].name,role}; });
+  roomRef.update({players,capOrder});
 }
 
-/* ============ DRAFT ============ */
-function startDraft(){
-  S.screen='draft';
-  $('setup').classList.add('hidden'); $('draft').classList.remove('hidden');
-  $('nmR').textContent=S.caps.radiant; $('nmD').textContent=S.caps.dire;
-  buildGrid(); buildOrderStrip(); buildBoards();
-  $('poolSearch').value=''; $('poolSearch').oninput=filterGrid;
-  document.addEventListener('keydown',onKey);
-  beginStep();
+/* ============ RENDER DISPATCH ============ */
+function renderRoom(R){
+  const show=id=>['lobby','draft','result'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+  if(R.phase==='lobby'||R.phase==='setup'){ show('lobby'); renderLobby(R); }
+  else if(R.phase==='draft'){ show('draft'); renderDraft(R); }
+  else if(R.phase==='result'){ show('result'); renderResult(R); }
 }
-function buildGrid(){
+
+/* ============ LOBBY ============ */
+function renderLobby(R){
+  $('roomCode').textContent=code;
+  // players
+  const pl=$('playerList'); pl.innerHTML='';
+  const present=presence||{};
+  const list=(R.capOrder||[]).map(u=>({u,cap:true})).concat(
+    Object.keys(R.players||{}).filter(u=>!(R.capOrder||[]).includes(u)).map(u=>({u,cap:false})));
+  list.forEach(({u,cap})=>{
+    const nm=(R.players[u]&&R.players[u].name)||(present[u]&&present[u].name)||'Player';
+    const online=!!present[u];
+    let badge='<span class="badge spec">Spectator</span>';
+    if(cap){ badge = R.seats.radiant===u?'<span class="badge r">Radiant</span>':R.seats.dire===u?'<span class="badge d">Dire</span>':'<span class="badge cap">Captain</span>'; }
+    pl.insertAdjacentHTML('beforeend',
+      `<div class="prow"><span class="dot" style="background:${online?'var(--radiant)':'var(--faint)'};box-shadow:${online?'0 0 8px var(--radiant)':'none'}"></span>`+
+      `<span class="pn">${esc(nm)}${u===uid?' (you)':''}</span>${badge}</div>`);
+  });
+  // setup area
+  const area=$('setupArea'); const su=R.setup||{step:'idle'};
+  const twoCaps=(R.capOrder||[]).length>=2;
+  const iAmActor = su.actor===uid;
+  const nameOf=u=>(R.players[u]&&R.players[u].name)||'opponent';
+  if(R.phase==='lobby'){
+    if(!twoCaps){
+      area.innerHTML=`<p class="prompt" style="margin-top:16px">Share the code above. Waiting for a second captain to join…</p>`;
+    }else if(isHost){
+      area.innerHTML=`<div class="btn-row" style="margin-top:18px"><button class="btn btn-gold" id="flipBtn">Flip the coin</button></div>`;
+      $('flipBtn').onclick=hostFlip;
+    }else{
+      area.innerHTML=`<p class="prompt" style="margin-top:16px">Both captains in. Waiting for the host to flip the coin…</p>`;
+    }
+    return;
+  }
+  // setup phase
+  if(su.step==='cat'){
+    area.innerHTML = iAmActor
+      ? `<div class="winner-tag">You won the toss</div><p class="prompt">Claim one advantage — your opponent gets the other.</p>
+         <div class="btn-row"><button class="btn btn-ghost" id="c_side">Choose side</button><button class="btn btn-ghost" id="c_order">Choose draft order</button></div>`
+      : waiting(`${esc(nameOf(su.winner))} won the toss and is choosing…`);
+    if(iAmActor){$('c_side').onclick=()=>setupAct('side');$('c_order').onclick=()=>setupAct('order');}
+  } else if(su.step==='side'){
+    area.innerHTML = iAmActor
+      ? `<div class="winner-tag">Pick your side</div><div class="btn-row"><button class="btn btn-radiant" id="s_r">Radiant</button><button class="btn btn-dire" id="s_d">Dire</button></div>`
+      : waiting(`${esc(nameOf(su.actor))} is choosing a side…`);
+    if(iAmActor){$('s_r').onclick=()=>setupAct('radiant');$('s_d').onclick=()=>setupAct('dire');}
+  } else if(su.step==='order'){
+    area.innerHTML = iAmActor
+      ? `<div class="winner-tag">Pick draft order</div><p class="prompt">First pick grabs a hero earliest; second pick gets the final counter.</p>
+         <div class="btn-row"><button class="btn btn-gold" id="o_1">Pick first</button><button class="btn btn-ghost" id="o_2">Pick second</button></div>`
+      : waiting(`${esc(nameOf(su.actor))} is choosing draft order…`);
+    if(iAmActor){$('o_1').onclick=()=>setupAct('first');$('o_2').onclick=()=>setupAct('second');}
+  } else if(su.step==='roster'){
+    if(isHost){
+      const inp=side=>[0,1,2,3,4].map(i=>`<input class="r-in" data-side="${side}" data-i="${i}" placeholder="Player ${i+1}" maxlength="18" value="${esc((R.roster[side]||[])[i]||'')}">`).join('');
+      area.innerHTML=`<div class="winner-tag" style="margin-top:8px">Team rosters</div>
+        <p class="prompt">Optional — add each side's five players so picks show who they're for.</p>
+        <div class="roster-cols">
+          <div class="roster-col"><div class="rc-head r">${esc(R.caps.radiant)} · Radiant</div>${inp('radiant')}</div>
+          <div class="roster-col"><div class="rc-head d">${esc(R.caps.dire)} · Dire</div>${inp('dire')}</div>
+        </div>
+        <div class="btn-row" style="margin-top:18px"><button class="btn btn-ghost" id="skipR">Skip</button><button class="btn btn-gold" id="startR">Start draft</button></div>`;
+      const collect=()=>{const r={radiant:[],dire:[]};['radiant','dire'].forEach(s=>r[s]=[0,1,2,3,4].map(i=>area.querySelector(`.r-in[data-side="${s}"][data-i="${i}"]`).value.trim()));return r;};
+      $('skipR').onclick=()=>hostStart({radiant:[],dire:[]});
+      $('startR').onclick=()=>hostStart(collect());
+    }else{
+      area.innerHTML=waiting('Sides are set. Waiting for the host to start the draft…');
+    }
+  }
+}
+function waiting(msg){return `<p class="prompt" style="margin-top:18px">${msg}</p>`;}
+
+/* setup actions: host applies directly, guest queues */
+function setupAct(value){ const inp={by:uid,type:'setup',value}; if(isHost) handleInput(inp); else db.ref('rooms/'+code+'/inputs').push(inp); }
+function hostFlip(){ if(!isHost)return; const[a,b]=R.capOrder; const winner=Math.random()<0.5?a:b; roomRef.update({phase:'setup',setup:{step:'cat',actor:winner,winner,chosen:{}}}); }
+
+/* ============ HOST: input handling ============ */
+function handleInput(inp){
+  if(!isHost||!R||!inp)return;
+  if(R.phase==='setup'&&inp.type==='setup'){ handleSetup(inp); return; }
+  if(R.phase==='draft'){
+    const side=activeSide(R);
+    if(R.seats[side]!==inp.by)return;                 // only the active captain
+    if(inp.step!==undefined&&inp.step!==R.step)return; // ignore stale
+    if(inp.type==='select') hostSelect(inp.id);
+    else if(inp.type==='clear') hostClear();
+    else if(inp.type==='lock'){ if(R.tentative) hostCommit(R.tentative.heroId); }
+  }
+}
+function handleSetup(inp){
+  const su=R.setup; if(inp.by!==su.actor)return;
+  const winner=su.winner, loser=R.capOrder.find(u=>u!==winner);
+  const v=inp.value;
+  if(su.step==='cat'){
+    roomRef.update({setup:{...su,step:v==='side'?'side':'order',actor:winner}});
+  } else if(su.step==='side'&&su.actor===winner){
+    roomRef.update({setup:{...su,step:'order',actor:loser,chosen:{...su.chosen,winnerSide:v}}});
+  } else if(su.step==='order'&&su.actor===winner){
+    roomRef.update({setup:{...su,step:'side',actor:loser,chosen:{...su.chosen,winnerOrder:v}}});
+  } else if(su.step==='order'&&su.actor===loser){
+    const winnerSide=su.chosen.winnerSide, loserSide=otherSide(winnerSide);
+    finalizeSeats(winner,loser,winnerSide,loserSide, v==='first'?loserSide:winnerSide);
+  } else if(su.step==='side'&&su.actor===loser){
+    const loserSide=v, winnerSide=otherSide(loserSide);
+    finalizeSeats(winner,loser,winnerSide,loserSide, su.chosen.winnerOrder==='first'?winnerSide:loserSide);
+  }
+}
+function finalizeSeats(winner,loser,winnerSide,loserSide,firstPick){
+  const seats={},caps={};
+  seats[winnerSide]=winner; seats[loserSide]=loser;
+  caps[winnerSide]=R.players[winner].name; caps[loserSide]=R.players[loser].name;
+  roomRef.update({seats,caps,firstPick,setup:{step:'roster'}});
+}
+
+/* ============ HOST: draft engine ============ */
+function nextClock(step,reserve){
+  if(!R.timersOn)return null;
+  const side=(DRAFT_ORDER[step].s==='first'?R.firstPick:otherSide(R.firstPick));
+  const std=STD_TIME(step), t0=Date.now();
+  return {stdDeadline:t0+std*1000, reserveDeadline:t0+std*1000+(reserve[side]||0)*1000, active:side};
+}
+function hostStart(roster){
+  if(!isHost)return;
+  const reserve={radiant:RESERVE,dire:RESERVE};
+  roomRef.update({phase:'draft',roster,step:0,picks:{radiant:[],dire:[]},bans:{radiant:[],dire:[]},
+    tentative:null,reserve,clock:nextClock(0,reserve)});
+}
+function hostSelect(id){ roomRef.update({tentative:{side:activeSide(R),heroId:id}}); }
+function hostClear(){ roomRef.update({tentative:null}); }
+function hostCommit(heroId){
+  const st=DRAFT_ORDER[R.step], side=activeSide(R);
+  const picks={radiant:[...(R.picks.radiant||[])],dire:[...(R.picks.dire||[])]};
+  const bans={radiant:[...(R.bans.radiant||[])],dire:[...(R.bans.dire||[])]};
+  const reserve={radiant:R.reserve.radiant,dire:R.reserve.dire};
+  if(R.timersOn&&R.clock){ const over=Math.max(0,(Math.min(Date.now(),R.clock.reserveDeadline)-R.clock.stdDeadline)/1000); reserve[side]=Math.max(0,Math.round(reserve[side]-over)); }
+  if(st.t==='pick') picks[side].push(heroId); else bans[side].push(heroId);
+  const step=R.step+1;
+  const upd={picks,bans,reserve,tentative:null,step};
+  if(step>=24){ upd.phase='result'; upd.clock=null; }
+  else { upd.clock=nextClock(step,reserve); }
+  roomRef.update(upd);
+}
+function hostResolveTimeout(){
+  const st=DRAFT_ORDER[R.step], side=activeSide(R);
+  if(R.tentative&&R.tentative.side===side) hostCommit(R.tentative.heroId);
+  else if(st.t==='pick'){ const pool=HEROES.filter(h=>!isUsed(R,h.id)); hostCommit(pool[Math.floor(Math.random()*pool.length)].id); }
+  else hostCommit(-1); // skipped ban
+}
+function isUsed(R,id){
+  return ['radiant','dire'].some(s=>(R.picks[s]||[]).includes(id))||['radiant','dire'].some(s=>(R.bans[s]||[]).includes(id));
+}
+
+/* ============ DRAFT RENDER ============ */
+function buildDraft(){
+  // grid
   const g=$('grid'); g.innerHTML='';
   HEROES.forEach(h=>{
     const d=document.createElement('button');
     d.className='hero'; d.dataset.id=h.id; d.dataset.name=h.name.toLowerCase(); d.title=h.name;
     d.innerHTML=`<div class="img" style="background-image:url('${h.img}')"></div><div class="nm">${esc(h.name)}</div>`;
-    // graceful fallback if the portrait fails to load
     const im=new Image(); im.onerror=()=>{d.querySelector('.img').style.backgroundImage='linear-gradient(160deg,#1b2735,#0d141d)';}; im.src=h.img;
-    d.onclick=()=>selectHero(h.id);
+    d.onclick=()=>tryPick(h.id);
     g.appendChild(d);
   });
   $('poolCount').textContent=HEROES.length+' heroes';
-}
-function buildOrderStrip(){
-  const strip=$('orderStrip'); strip.innerHTML='';
-  DRAFT_ORDER.forEach((st,i)=>{
-    const side=sideOf(i);
-    const p=document.createElement('div');
-    p.className=`pip ${side==='radiant'?'r':'d'} ${st.t}`;
-    p.id='pip'+i; p.textContent=st.t==='ban'?'B':'P';
-    p.title=`Turn ${i+1}: ${side} ${st.t}`;
-    strip.appendChild(p);
-  });
-}
-function buildBoards(){
+  $('poolSearch').value=''; $('poolSearch').oninput=filterGrid;
+  // boards skeleton
   for(const side of ['radiant','dire']){
     const tag=side==='radiant'?'R':'D';
     const picks=$('picks'+tag); picks.innerHTML='';
-    for(let i=0;i<5;i++){
-      const pn=(S.roster[side]&&S.roster[side][i])?S.roster[side][i]:'';
-      picks.insertAdjacentHTML('beforeend',
-      `<div class="pick-slot empty" id="pick-${side}-${i}"><div class="thumb"></div>`+
-      `<div class="slot-txt"><span class="nm">${pn?esc(pn):'Pick '+(i+1)}</span><span class="ptag"></span></div></div>`);}
+    for(let i=0;i<5;i++)picks.insertAdjacentHTML('beforeend',
+      `<div class="pick-slot empty" id="pick-${side}-${i}"><div class="thumb"></div><div class="slot-txt"><span class="nm">Pick ${i+1}</span><span class="ptag"></span></div></div>`);
     const bans=$('bans'+tag); bans.innerHTML='';
-    for(let i=0;i<7;i++){bans.insertAdjacentHTML('beforeend',`<div class="ban-chip empty" id="ban-${side}-${i}"></div>`);}
+    for(let i=0;i<7;i++)bans.insertAdjacentHTML('beforeend',`<div class="ban-chip empty" id="ban-${side}-${i}"></div>`);
   }
+  draftBuilt=true;
 }
-
-function beginStep(){
-  if(S.step>=DRAFT_ORDER.length){return finishDraft();}
-  const st=DRAFT_ORDER[S.step], side=sideOf(S.step);
-  S.tentative=null; S.std=STD_TIME(S.step);
-  // banner
-  const isBan=st.t==='ban';
-  $('phaseLabel').innerHTML=`<span style="color:var(--${side==='radiant'?'radiant':'dire'})">${side.toUpperCase()}</span> · <span class="act">${isBan?'BAN':'PICK'}</span>`;
-  $('turnCount').textContent=`Turn ${S.step+1} / 24`;
-  // active board glow
+function buildOrderStrip(){
+  const strip=$('orderStrip'); strip.innerHTML='';
+  DRAFT_ORDER.forEach((st,i)=>{const side=(st.s==='first'?R.firstPick:otherSide(R.firstPick));
+    const p=document.createElement('div'); p.className=`pip ${side==='radiant'?'r':'d'} ${st.t}`; p.id='pip'+i; p.textContent=st.t==='ban'?'B':'P'; strip.appendChild(p);});
+  builtFirstPick=R.firstPick;
+}
+function renderDraft(R){
+  if(!draftBuilt) buildDraft();
+  if(builtFirstPick!==R.firstPick) buildOrderStrip();
+  const mySide=R.seats.radiant===uid?'radiant':R.seats.dire===uid?'dire':null;
+  const side=activeSide(R), st=DRAFT_ORDER[R.step], isBan=st.t==='ban';
+  $('nmR').textContent=R.caps.radiant||'Radiant'; $('nmD').textContent=R.caps.dire||'Dire';
+  $('phaseLabel').innerHTML=`<span style="color:var(--${side})">${side.toUpperCase()}</span> · <span class="act">${isBan?'BAN':'PICK'}</span>`;
+  $('turnCount').textContent=`Turn ${R.step+1} / 24`;
+  const rb=$('roleBadge');
+  rb.textContent = mySide?('You are '+(mySide==='radiant'?'Radiant':'Dire')+' captain'):'Spectating';
+  rb.style.color = mySide==='radiant'?'var(--radiant)':mySide==='dire'?'var(--dire)':'var(--muted)';
   $('boardR').classList.toggle('active-turn',side==='radiant');
   $('boardD').classList.toggle('active-turn',side==='dire');
   $('whoR').textContent=side==='radiant'?(isBan?'Banning…':'Picking…'):'';
   $('whoD').textContent=side==='dire'?(isBan?'Banning…':'Picking…'):'';
-  // order pips
-  DRAFT_ORDER.forEach((_,i)=>{const p=$('pip'+i);p.classList.remove('active');p.classList.toggle('done',i<S.step);});
-  $('pip'+S.step).classList.add('active');
-  updateLockbar();
-  renderTimer();
-  startTimer();
+  DRAFT_ORDER.forEach((_,i)=>{const p=$('pip'+i);p.classList.remove('active');p.classList.toggle('done',i<R.step);});
+  $('pip'+R.step).classList.add('active');
+  renderBoards(R); renderPool(R,mySide,side); renderLockbar(R,mySide,side,st); renderClock();
+  // grid interactivity
+  const iAmActive = mySide===side;
+  $('grid').classList.toggle('mine',iAmActive);
+  // connection warning (a captain seat with no presence)
+  let warn='';
+  for(const s of ['radiant','dire']){ const u=R.seats[s]; if(u&&!presence[u]) warn=(R.caps[s]||s)+' disconnected — waiting for them to rejoin…'; }
+  if(isHost&&!presence[uid]){} // host is here by definition
+  $('connWarn').classList.toggle('hidden',!warn); if(warn)$('connWarn').textContent=warn;
 }
-function selectHero(id){
-  if(S.screen!=='draft'||S.used.has(id))return;
-  document.querySelectorAll('.hero.tentative').forEach(e=>e.classList.remove('tentative','r','d'));
-  S.tentative=id;
-  const side=sideOf(S.step), el=document.querySelector(`.hero[data-id="${id}"]`);
-  el.classList.add('tentative',side==='radiant'?'r':'d');
-  updateLockbar();
-}
-function updateLockbar(){
-  const bar=$('lockbar'), side=sideOf(S.step), st=DRAFT_ORDER[S.step];
-  if(S.tentative==null){
-    bar.innerHTML=`<span class="hint">${S.caps[side]} — select a hero to ${st.t}.</span>`;
-  }else{
-    const h=heroById(S.tentative);
-    bar.innerHTML=`<button class="btn lock-btn ${side==='radiant'?'r':'d'}" id="lockGo">${st.t==='ban'?'Ban':'Lock in'} ${esc(h.name)}</button>
-      <button class="btn btn-ghost" id="clearGo">Clear</button>`;
-    $('lockGo').onclick=()=>commit(S.tentative);
-    $('clearGo').onclick=()=>{document.querySelectorAll('.hero.tentative').forEach(e=>e.classList.remove('tentative','r','d'));S.tentative=null;updateLockbar();};
+function renderBoards(R){
+  for(const side of ['radiant','dire']){
+    const picks=R.picks[side]||[], bans=R.bans[side]||[], roster=(R.roster&&R.roster[side])||[];
+    for(let i=0;i<5;i++){
+      const slot=$(`pick-${side}-${i}`); const id=picks[i]; const pn=roster[i]||'';
+      if(id!=null){ const h=heroById(id); slot.className='pick-slot filled';
+        slot.querySelector('.thumb').style.backgroundImage=`url('${h.img}')`;
+        slot.querySelector('.nm').textContent=h.name; slot.querySelector('.ptag').textContent=pn;
+      } else { slot.className='pick-slot empty'; slot.querySelector('.thumb').style.backgroundImage='';
+        slot.querySelector('.nm').textContent=pn||('Pick '+(i+1)); slot.querySelector('.ptag').textContent=''; }
+    }
+    for(let i=0;i<7;i++){
+      const chip=$(`ban-${side}-${i}`); const id=bans[i];
+      if(id==null){ chip.className='ban-chip empty'; chip.style.backgroundImage=''; chip.textContent=''; }
+      else if(id===-1){ chip.className='ban-chip skip'; chip.style.backgroundImage=''; chip.textContent='—'; }
+      else { const h=heroById(id); chip.className='ban-chip filled'; chip.style.backgroundImage=`url('${h.img}')`; chip.textContent=''; }
+    }
   }
 }
-function commit(id){
-  const st=DRAFT_ORDER[S.step], side=sideOf(S.step);
-  S.used.add(id); const el=document.querySelector(`.hero[data-id="${id}"]`);
-  el.classList.remove('tentative','r','d'); el.classList.add('used');
-  const h=heroById(id);
-  if(st.t==='pick'){
-    S.picks[side].push(id); el.classList.add(side==='radiant'?'pick-r':'pick-d');
-    const idx=S.picks[side].length-1, slot=$(`pick-${side}-${idx}`);
-    slot.classList.remove('empty');slot.classList.add('filled');
-    slot.querySelector('.thumb').style.backgroundImage=`url('${h.img}')`;
-    slot.querySelector('.nm').textContent=h.name;
-    const pn=(S.roster[side]&&S.roster[side][idx])?S.roster[side][idx]:'';
-    if(pn)slot.querySelector('.ptag').textContent=pn;
-  }else{
-    S.bans[side].push(id); el.classList.add('ban-mark');
-    const chip=$(`ban-${side}-${S.bans[side].length-1}`);
-    chip.classList.remove('empty');chip.classList.add('filled');
-    chip.style.backgroundImage=`url('${h.img}')`;
+function renderPool(R){
+  const used={};
+  ['radiant','dire'].forEach(s=>{(R.picks[s]||[]).forEach(id=>used[id]=s==='radiant'?'pick-r':'pick-d');(R.bans[s]||[]).forEach(id=>{if(id!==-1)used[id]='ban-mark';});});
+  const t=R.tentative;
+  document.querySelectorAll('.hero').forEach(el=>{
+    const id=+el.dataset.id; el.classList.remove('used','pick-r','pick-d','ban-mark','tentative','r','d');
+    if(used[id]!==undefined) el.classList.add('used',used[id]);
+    else if(t&&t.heroId===id) el.classList.add('tentative',t.side==='radiant'?'r':'d');
+  });
+}
+function renderLockbar(R,mySide,side,st){
+  const bar=$('lockbar'); const iAmActive=mySide===side; const t=R.tentative;
+  if(iAmActive){
+    if(t&&t.side===side){ const h=heroById(t.heroId);
+      bar.innerHTML=`<button class="btn lock-btn ${side==='radiant'?'r':'d'}" id="lockGo">${st.t==='ban'?'Ban':'Lock in'} ${esc(h.name)}</button><button class="btn btn-ghost" id="clearGo">Clear</button>`;
+      $('lockGo').onclick=()=>myAct('lock'); $('clearGo').onclick=()=>myAct('clear');
+    } else bar.innerHTML=`<span class="hint">Your turn — select a hero to ${st.t}.</span>`;
+  } else {
+    const who=R.caps[side]||side;
+    const cons=t&&t.side===side?` — considering ${esc(heroById(t.heroId).name)}`:'…';
+    bar.innerHTML=`<span class="hint">Waiting for <b style="color:var(--${side})">${esc(who)}</b> to ${st.t}${cons}</span>`;
   }
-  advance();
 }
-function skipBan(){ // timeout with nothing selected during a ban
-  const side=sideOf(S.step);
-  const chip=$(`ban-${side}-${S.bans[side].length}`);
-  S.bans[side].push(-1);
-  if(chip){chip.classList.remove('empty');chip.classList.add('skip');chip.textContent='—';}
-  advance();
-}
-function advance(){
-  stopTimer(); S.tentative=null; S.step++;
-  beginStep();
-}
-
-/* ---------- timer ---------- */
-function startTimer(){ stopTimer(); if(!S.timersOn){$('bigTimer').textContent='∞';return;} S.timer=setInterval(tick,1000); }
-function stopTimer(){ if(S.timer){clearInterval(S.timer);S.timer=null;} }
-function tick(){
-  const side=sideOf(S.step);
-  if(S.std>0){S.std--;}
-  else if(S.reserve[side]>0){S.reserve[side]--;}
-  else{ // fully out of time
-    stopTimer();
-    if(S.tentative!=null)return commit(S.tentative);
-    const st=DRAFT_ORDER[S.step];
-    if(st.t==='pick'){const pool=HEROES.filter(h=>!S.used.has(h.id));commit(pool[Math.floor(Math.random()*pool.length)].id);}
-    else skipBan();
-    return;
+function renderClock(){
+  if(!R||R.phase!=='draft')return;
+  const bt=$('bigTimer'), side=activeSide(R);
+  if(!R.timersOn||!R.clock){ bt.textContent='∞'; bt.classList.remove('reserve-mode'); }
+  else{
+    const now=Date.now(), c=R.clock;
+    if(now<c.stdDeadline){ bt.textContent=Math.ceil((c.stdDeadline-now)/1000); bt.classList.remove('reserve-mode'); }
+    else if(now<c.reserveDeadline){ bt.textContent=Math.max(0,Math.ceil((c.reserveDeadline-now)/1000)); bt.classList.add('reserve-mode'); }
+    else { bt.textContent='0'; bt.classList.add('reserve-mode'); }
   }
-  renderTimer();
+  // reserve chips (show live drain for active side)
+  let rr=R.reserve.radiant, rd=R.reserve.dire;
+  if(R.timersOn&&R.clock&&Date.now()>R.clock.stdDeadline){
+    const live=Math.max(0,Math.round((R.clock.reserveDeadline-Date.now())/1000));
+    if(side==='radiant')rr=live; else rd=live;
+  }
+  $('resR').textContent=rr; $('resD').textContent=rd;
 }
-function renderTimer(){
-  const side=sideOf(S.step);
-  $('resR').textContent=S.reserve.radiant; $('resD').textContent=S.reserve.dire;
-  const bt=$('bigTimer');
-  if(!S.timersOn){bt.textContent='∞';bt.classList.remove('reserve-mode');return;}
-  if(S.std>0){bt.textContent=S.std;bt.classList.remove('reserve-mode');}
-  else{bt.textContent=S.reserve[side];bt.classList.add('reserve-mode');}
+function tryPick(id){
+  if(!R||R.phase!=='draft')return;
+  const mySide=R.seats.radiant===uid?'radiant':R.seats.dire===uid?'dire':null;
+  if(mySide!==activeSide(R))return;
+  if(isUsed(R,id))return;
+  myAct('select',id);
 }
-
-/* ---------- keyboard ---------- */
-function onKey(e){
-  if(S.screen!=='draft')return;
-  if(e.key==='Enter'&&S.tentative!=null){e.preventDefault();commit(S.tentative);}
-  else if(e.key==='Escape'){S.tentative=null;document.querySelectorAll('.hero.tentative').forEach(x=>x.classList.remove('tentative','r','d'));updateLockbar();$('poolSearch').blur();}
+function myAct(type,id){
+  const side=activeSide(R), mySide=R.seats.radiant===uid?'radiant':R.seats.dire===uid?'dire':null;
+  if(mySide!==side)return;
+  if(isHost){ if(type==='select')hostSelect(id); else if(type==='lock'){if(R.tentative)hostCommit(R.tentative.heroId);} else if(type==='clear')hostClear(); }
+  else db.ref('rooms/'+code+'/inputs').push({by:uid,type,id:id==null?null:id,step:R.step});
 }
 function filterGrid(){
-  const q=$('poolSearch').value.toLowerCase().trim();
-  let shown=0;
-  document.querySelectorAll('.hero').forEach(el=>{
-    const hit=el.dataset.name.includes(q); el.style.display=hit?'':'none'; if(hit)shown++;
-  });
-  $('poolCount').textContent=(q?shown+' of '+HEROES.length:HEROES.length+' heroes');
+  const q=$('poolSearch').value.toLowerCase().trim(); let n=0;
+  document.querySelectorAll('.hero').forEach(el=>{const hit=el.dataset.name.includes(q);el.style.display=hit?'':'none';if(hit)n++;});
+  $('poolCount').textContent=q?n+' of '+HEROES.length:HEROES.length+' heroes';
 }
 
 /* ============ RESULT ============ */
-function finishDraft(){
-  stopTimer(); document.removeEventListener('keydown',onKey);
-  S.screen='result'; $('draft').classList.add('hidden'); $('result').classList.remove('hidden');
+function renderResult(R){
   for(const side of ['radiant','dire']){
     const tag=side==='radiant'?'R':'D';
-    $('rcn'+tag).textContent=S.caps[side];
+    $('rcn'+tag).textContent=R.caps[side]||'';
     const pc=$('rpicks'+tag); pc.innerHTML='';
-    S.picks[side].forEach((id,idx)=>{const h=heroById(id);const pn=(S.roster[side]&&S.roster[side][idx])?S.roster[side][idx]:'';pc.insertAdjacentHTML('beforeend',
-      `<div class="res-pick"><div class="thumb" style="background-image:url('${h.img}')"></div>`+
-      `<div class="slot-txt"><span class="nm">${esc(h.name)}</span>${pn?`<span class="ptag">${esc(pn)}</span>`:''}</div></div>`);});
+    (R.picks[side]||[]).forEach((id,idx)=>{const h=heroById(id);const pn=(R.roster&&R.roster[side]&&R.roster[side][idx])||'';
+      pc.insertAdjacentHTML('beforeend',`<div class="res-pick"><div class="thumb" style="background-image:url('${h.img}')"></div><div class="slot-txt"><span class="nm">${esc(h.name)}</span>${pn?`<span class="ptag">${esc(pn)}</span>`:''}</div></div>`);});
     const bc=$('rbans'+tag); bc.innerHTML='';
-    S.bans[side].forEach(id=>{if(id===-1)return;const h=heroById(id);bc.insertAdjacentHTML('beforeend',
-      `<div class="chip" style="background-image:url('${h.img}')" title="${esc(h.name)}"></div>`);});
+    (R.bans[side]||[]).forEach(id=>{if(id===-1)return;const h=heroById(id);bc.insertAdjacentHTML('beforeend',`<div class="chip" style="background-image:url('${h.img}')" title="${esc(h.name)}"></div>`);});
   }
+  const acts=$('resultActions'); acts.innerHTML='';
+  acts.insertAdjacentHTML('beforeend',`<button class="btn btn-ghost" id="copyBtn">Copy draft</button>`);
+  if(isHost) acts.insertAdjacentHTML('beforeend',`<button class="btn btn-gold" id="againBtn">New draft</button>`);
+  else acts.insertAdjacentHTML('beforeend',`<span class="btn btn-ghost" style="cursor:default;opacity:.6">Waiting for host…</span>`);
+  $('copyBtn').onclick=()=>{
+    const line=s=>`${R.caps[s]} (${s[0].toUpperCase()+s.slice(1)})\n  Picks: ${(R.picks[s]||[]).map(i=>heroById(i).name).join(', ')}\n  Bans:  ${(R.bans[s]||[]).filter(i=>i!==-1).map(i=>heroById(i).name).join(', ')||'—'}`;
+    navigator.clipboard?.writeText(`Captains Mode Draft\n\n${line('radiant')}\n\n${line('dire')}`).then(()=>toast('Draft copied')).catch(()=>toast('Copy failed'));
+  };
+  if(isHost)$('againBtn').onclick=()=>{
+    draftBuilt=false; builtFirstPick=null; lastResolvedStep=-1;
+    roomRef.update({phase:'lobby',setup:{step:'idle'},caps:{},seats:{},firstPick:null,roster:{radiant:[],dire:[]},
+      step:0,picks:{radiant:[],dire:[]},bans:{radiant:[],dire:[]},tentative:null,clock:null,reserve:{radiant:RESERVE,dire:RESERVE}});
+    hostAssign();
+  };
 }
-$('restartBtn').onclick=()=>location.reload();
-$('copyBtn').onclick=()=>{
-  const line=s=>`${S.caps[s]} (${s[0].toUpperCase()+s.slice(1)})\n  Picks: ${S.picks[s].map(i=>heroById(i).name).join(', ')}\n  Bans:  ${S.bans[s].filter(i=>i!==-1).map(i=>heroById(i).name).join(', ')||'—'}`;
-  const txt=`Captains Mode Draft\n\n${line('radiant')}\n\n${line('dire')}`;
-  navigator.clipboard?.writeText(txt).then(()=>toast('Draft copied to clipboard')).catch(()=>toast('Copy failed'));
+
+/* ============ COPY LINK + TIMER LOOP ============ */
+$('copyLink').onclick=()=>{
+  const url=location.origin+location.pathname+'?room='+code;
+  navigator.clipboard?.writeText(url).then(()=>toast('Invite link copied')).catch(()=>toast(url));
 };
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+setInterval(()=>{
+  if(R&&R.phase==='draft'){
+    renderClock();
+    if(isHost&&R.timersOn&&R.clock&&Date.now()>=R.clock.reserveDeadline&&lastResolvedStep!==R.step){
+      lastResolvedStep=R.step; hostResolveTimeout();
+    }
+  }
+},250);
+
+/* prefill code from ?room= */
+(function(){try{const p=new URLSearchParams(location.search).get('room');if(p){$('codeIn').value=p.toUpperCase();$('nameIn').focus();}}catch(e){}})();
 </script>
 </body>
 </html>
